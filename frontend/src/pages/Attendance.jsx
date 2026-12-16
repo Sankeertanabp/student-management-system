@@ -1,0 +1,15 @@
+import { useEffect, useState } from 'react';
+import { ClipboardCheck, Plus } from 'lucide-react';
+import api from '../services/api';
+
+export default function Attendance() {
+  const [students,setStudents]=useState([]);
+  const [records,setRecords]=useState([]);
+  const [form,setForm]=useState({studentId:'',date:new Date().toISOString().slice(0,10),status:'Present'});
+  const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
+  const load=async()=>{try{const [s,a]=await Promise.all([api.get('/students',{params:{limit:100}}),api.get('/attendance')]);setStudents(s.data.students);setRecords(a.data.records);}catch(e){setError(e.response?.data?.message||'Unable to load attendance.');}};
+  useEffect(()=>{load();},[]);
+  const submit=async(e)=>{e.preventDefault();setError('');setMessage('');try{await api.post('/attendance',form);setMessage('Attendance recorded successfully.');await load();}catch(e){setError(e.response?.data?.message||'Could not record attendance.');}};
+  return <><div className="page-heading"><div><span className="eyebrow">DAILY TRACKING</span><h1>Attendance</h1><p className="muted">Record and review student attendance.</p></div></div><div className="content-card attendance-form-card"><div className="card-heading"><div><h2><Plus size={18}/> Mark attendance</h2><p className="muted">One attendance entry per student per date.</p></div></div>{message&&<div className="success-alert">{message}</div>}{error&&<div className="alert">{error}</div>}<form className="attendance-form" onSubmit={submit}><label>Student<select required value={form.studentId} onChange={e=>setForm({...form,studentId:e.target.value})}><option value="">Select student</option>{students.map(s=><option value={s._id} key={s._id}>{s.name} · {s.rollNumber}</option>)}</select></label><label>Date<input type="date" required value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></label><label>Status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option>Present</option><option>Absent</option><option>Late</option></select></label><button className="primary-button"><ClipboardCheck size={17}/> Save attendance</button></form></div><div className="content-card"><div className="card-heading"><div><h2>Recent attendance</h2><p className="muted">Latest 100 attendance records.</p></div><span className="result-count">{records.length} entries</span></div>{records.length?<div className="table-wrap"><table><thead><tr><th>STUDENT</th><th>ROLL NUMBER</th><th>DATE</th><th>STATUS</th><th>MARKED BY</th></tr></thead><tbody>{records.map(r=><tr key={r._id}><td><strong>{r.student?.name||'Student removed'}</strong></td><td>{r.student?.rollNumber||'—'}</td><td>{new Date(r.date).toLocaleDateString()}</td><td><span className={`badge ${r.status==='Present'?'badge-green':r.status==='Late'?'badge-orange':'badge-red'}`}>{r.status}</span></td><td>{r.markedBy?.name||'—'}</td></tr>)}</tbody></table></div>:<div className="empty-state"><ClipboardCheck size={30}/><strong>No attendance entries</strong><span>Attendance records will appear here after you save one.</span></div>}</div></>;
+}

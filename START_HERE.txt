@@ -1,0 +1,16 @@
+STUDENT MANAGEMENT SYSTEM - QUICK START
+
+1. Install Node.js 18.18+ and MongoDB (local or Atlas).
+2. Open the project folder in VS Code.
+3. In backend/, run: npm install
+4. Copy backend/.env.example to backend/.env and set MongoDB URI,
+   a strong JWT_SECRET, ADMIN_EMAIL and ADMIN_PASSWORD.
+5. In backend/, run: npm run seed:admin
+6. In backend/, run: npm run dev
+7. In a second terminal, go to frontend/ and run: npm install
+8. In frontend/, run: npm run dev
+9. Open http://localhost:5173
+
+Read README.md for full details, API documentation, tests and the required
+Code0 activity log. Use Code0 yourself during development and record your
+actual prompts, verification and outcomes before submitting.
